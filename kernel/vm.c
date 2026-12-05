@@ -259,7 +259,7 @@ uvmdealloc(pagetable_t pagetable, uint64 oldsz, uint64 newsz)
   return newsz;
 }
 
-// Recursively free page-table pages. рекурсивно освобождает страницы таблицы
+// Recursively free page-table pages.
 // All leaf mappings must already have been removed.
 static void
 vmprint_rec(pagetable_t pt, int level) {
@@ -363,16 +363,16 @@ check_pageflags(pagetable_t pt, uint64 va, uint64 len, uint64 mask)
 void
 freewalk(pagetable_t pagetable)
 {
-  // there are 2^9 = 512 PTEs in a page table. 3 уровня  таблицы страниц 512 записей
+  // there are 2^9 = 512 PTEs in a page table.
   for (int i = 0; i < 512; i++) {
     pte_t pte = pagetable[i];
-    if ((pte & PTE_V) && (pte & (PTE_R | PTE_W | PTE_X)) == 0) { // V - действительная запись PTE 
+    if ((pte & PTE_V) && (pte & (PTE_R | PTE_W | PTE_X)) == 0) { 
       // this PTE points to a lower-level page table.
-      uint64 child = PTE2PA(pte); // pte в физ адрес спускаемся на уровень ниже
+      uint64 child = PTE2PA(pte);
       freewalk((pagetable_t)child);
       pagetable[i] = 0;
     } else if (pte & PTE_V) {
-      panic("freewalk: leaf"); // лист - уровень ниже
+      panic("freewalk: leaf");
     }
   }
   kfree((void *)pagetable);

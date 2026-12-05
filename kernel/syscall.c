@@ -103,10 +103,6 @@ extern uint64 sys_link(void);
 extern uint64 sys_mkdir(void);
 extern uint64 sys_close(void);
 extern uint64 sys_sync(void);
-extern uint64 sys_add(void);
-extern uint64 sys_mutex(void);
-extern uint64 sys_mutex_lock(void);
-extern uint64 sys_mutex_unlock(void);
 extern uint64 sys_pgprint(void);
 extern uint64 sys_pgclear(void);
 extern uint64 sys_pgcheck(void);
@@ -137,10 +133,6 @@ static uint64 (*syscalls[])(void) = {
   [SYS_mkdir]   = sys_mkdir,
   [SYS_close]   = sys_close,
   [SYS_sync]    = sys_sync,
-  [SYS_add]     = sys_add,
-  [SYS_mutex]   = sys_mutex,
-  [SYS_mutex_lock]   = sys_mutex_lock,
-  [SYS_mutex_unlock]   = sys_mutex_unlock,
   [SYS_pgprint]   = sys_pgprint,
   [SYS_pgclear] = sys_pgclear,
   [SYS_pgcheck] = sys_pgcheck,

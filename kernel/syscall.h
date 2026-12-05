@@ -22,9 +22,6 @@
 #define SYS_close  21
 #define SYS_sync   22
 #define SYS_add    23
-#define SYS_mutex        24
-#define SYS_mutex_lock   25
-#define SYS_mutex_unlock 26
-#define SYS_pgprint      27
-#define SYS_pgclear 28
-#define SYS_pgcheck 29
+#define SYS_pgprint      24
+#define SYS_pgclear 25
+#define SYS_pgcheck 26
