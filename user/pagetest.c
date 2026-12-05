@@ -14,10 +14,6 @@ main(void)
   volatile int stack_value = 20;
   volatile int stack_array[4] = {1, 2, 3, 4};
 
-  printf("global_value:   %p\n", (void *)&global_value);
-  printf("stack_value:    %p\n", (void *)&stack_value);
-  printf("stack_array[0]: %p\n", (void *)&stack_array[0]);
-
   volatile char *heap_array = sbrk(HEAP_SIZE);
   if (heap_array == (char *)-1) {
     fprintf(2, "pagetest: could not allocate heap memory\n");
@@ -32,13 +28,16 @@ main(void)
   // Сбросить флаги A и D у всех отображённых страниц процесса.
   // Вывести таблицу страниц сразу после сброса флагов.
 
-  int sum = global_value + stack_value + stack_array[0];
+  // Прочитать данные для последующей проверки флага A.
+  (void)global_value;
+  (void)stack_value;
+  (void)stack_array[0];
+
   for (int offset = 0; offset < HEAP_SIZE; offset += PAGE_SIZE)
-    sum += heap_array[offset];
+    (void)heap_array[offset];
 
   // Вывести таблицу страниц после чтения.
   // Проверить флаг A у страниц, из которых прочитали данные.
-  printf("sum after reads: %d\n", sum); // Ожидаемая сумма: 31.
 
   global_value = 11;
   stack_value = 21;
