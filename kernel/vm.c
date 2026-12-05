@@ -595,12 +595,6 @@ uvm_pgcheck(struct proc *p, uint64 addr, int len, int flags)
   if (flags == 0 || (flags & ~(PTE_A | PTE_D)) != 0)
     return -1;
 
-  if (len < 0 || addr > p->sz || (uint64)len > p->sz - addr)
-    return -1;
-
-  if (len == 0)
-    return 0;
-
   return check_pageflags(p->pagetable, addr, (uint64)len, flags);
 }
 
@@ -610,12 +604,6 @@ uvm_pgclear(struct proc *p, uint64 addr, int len, int flags)
 {
   if (flags == 0 || (flags & ~(PTE_A | PTE_D)) != 0)
     return -1;
-
-  if (len < 0 || addr > p->sz || (uint64)len > p->sz - addr)
-    return -1;
-
-  if (len == 0)
-    return 0;
 
   return clear_pageflags(p->pagetable, addr, (uint64)len, flags);
 }
