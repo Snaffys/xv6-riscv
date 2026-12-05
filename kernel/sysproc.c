@@ -28,6 +28,38 @@ sys_fork(void)
   return kfork();
 }
 
+uint64 sys_pgprint(void)
+{
+  vmprint(myproc()->pagetable);
+  return 0;
+}
+
+uint64
+sys_pgclear(void)
+{
+    uint64 addr; // адрес начала
+    int len, flags; // длина буфера битовая маска
+
+    argaddr(0, &addr);
+    argint(1, &len);
+    argint(2, &flags);
+
+    return uvm_pgclear(myproc(), addr, len, flags);
+}
+
+uint64
+sys_pgcheck(void)
+{
+    uint64 addr;
+    int len, flags;
+
+    argaddr(0, &addr);
+    argint(1, &len);
+    argint(2, &flags);
+
+    return uvm_pgcheck(myproc(), addr, len, flags);
+}
+
 uint64
 sys_wait(void)
 {
@@ -97,7 +129,6 @@ sys_kill(void)
   argint(0, &pid);
   return kkill(pid);
 }
-
 // return how many clock tick interrupts have occurred
 // since start.
 uint64
@@ -110,3 +141,4 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+

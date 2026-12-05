@@ -22,6 +22,7 @@ void            bunpin(struct buf*);
 void            consoleinit(void);
 void            consoleintr(int);
 void            consputc(int);
+void            pseudoinit(void);
 
 // exec.c
 int             kexec(char*, char**);
@@ -152,6 +153,9 @@ void            uartwrite(char [], int);
 void            uartputc_sync(int);
 
 // vm.c
+int             uvm_pgclear(struct proc *p, uint64 addr, int len, int flags);
+int             uvm_pgcheck(struct proc *p, uint64 addr, int len, int flags);
+void            vmprint(pagetable_t);
 void            kvminit(void);
 void            kvminithart(void);
 void            kvmmap(pagetable_t, uint64, uint64, uint64, int);
@@ -181,6 +185,7 @@ void            plic_complete(int);
 void            virtio_disk_init(void);
 void            virtio_disk_rw(struct buf *, int);
 void            virtio_disk_intr(void);
+
 
 // number of elements in fixed-size array
 #define NELEM(x) (sizeof(x) / sizeof((x)[0]))
