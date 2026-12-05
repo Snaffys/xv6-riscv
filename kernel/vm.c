@@ -489,3 +489,101 @@ ismapped(pagetable_t pagetable, uint64 va)
   }
   return 0;
 }
+
+static void
+vmprint_rec(pagetable_t pt, int level) {
+  for(int i = 0; i < 512; ++i) {
+    pte_t pte = pt[i];
+
+    if((pte & PTE_V) == 0) {
+      continue;
+    }
+
+    if(level == 1) {
+      printk("......... ");
+    }
+    else if(level == 2) {
+      printk("...................");
+    }
+
+    char f[8];
+    f[0] = (pte & PTE_R) ? 'R' : '_';
+    f[1] = (pte & PTE_W) ? 'W' : '_';
+    f[2] = (pte & PTE_X) ? 'X' : '_';
+    f[3] = (pte & PTE_U) ? 'U' : '_';
+    f[4] = (pte & PTE_G) ? 'G' : '_';
+    f[5] = (pte & PTE_A) ? 'A' : '_';
+    f[6] = (pte & PTE_D) ? 'D' : '_';
+    f[7] = '\0';
+
+    printk("0x%x -> %p %s\n", i, (void*)PTE2PA(pte), f);
+    
+    if((pte & (PTE_R|PTE_W|PTE_X)) == 0 && level < 2) {
+      vmprint_rec((pagetable_t)PTE2PA(pte), ++level);  
+    }
+  }
+}
+
+void
+vmprint(pagetable_t pt) {
+  printf("PAGETABLE %p\n", pt);
+  vmprint_rec(pt, 0);
+}
+
+static int
+check_buf_range(pagetable_t pt, uint64 va, uint64 len, uint64 *firstPage, uint64 *lastPage)
+{
+  if(len == 0 || va + len < va || va + len > MAXVA) {
+    return -1;
+  }
+
+  *firstPage = PGROUNDDOWN(va);
+  *lastPage = PGROUNDDOWN(va + len - 1);
+
+  uint64 pageAddr = *firstPage;
+  while(pageAddr <= *lastPage) {
+    pte_t *pte = walk(pt, pageAddr, 0);
+    if(pte == 0 || (*pte & PTE_V) == 0 || (*pte & PTE_U) == 0) {
+      return -1;
+    }
+    pageAddr += PGSIZE;
+  }
+  return 0;
+}
+
+int
+clear_pageflags(pagetable_t pt, uint64 va, uint64 len, uint64 mask)
+{
+  uint64 firstPage, lastPage;
+  if(check_buf_range(pt, va, len, &firstPage, &lastPage) != 0) {
+    return -1;
+  }
+  
+  uint64 pageAddr = firstPage;
+  while(pageAddr <= lastPage) {
+    pte_t *pte = walk(pt, pageAddr, 0);
+    *pte &= ~mask;
+    pageAddr += PGSIZE;
+  }
+
+  sfence_vma();
+  return 0;
+}
+
+int
+check_pageflags(pagetable_t pt, uint64 va, uint64 len, uint64 mask)
+{
+  uint64 firstPage, lastPage;
+  if(check_buf_range(pt, va, len, &firstPage, &lastPage) != 0) {
+    return -1;
+  }
+
+  uint64 pageAddr = firstPage;
+  while (pageAddr <= lastPage) {
+    if(*walk(pt, pageAddr, 0) & mask) {
+      return 1;
+    }
+    pageAddr += PGSIZE;
+  }
+  return 0;
+}
