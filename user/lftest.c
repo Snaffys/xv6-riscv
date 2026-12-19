@@ -1,6 +1,7 @@
 #include "kernel/types.h"
 #include "kernel/fcntl.h"
 #include "kernel/param.h"
+#include "kernel/stat.h"
 #include "user/user.h"
 
 #define FACTOR     6364136223846793005
@@ -93,6 +94,16 @@ main(int argc, char *argv[])
     int fd = open(argv[2], O_RDONLY);
     if (fd < 0) {
       fprintf(2, "Cannot open file\n");
+      exit(1);
+    }
+
+    struct stat st;
+    if (fstat(fd, &st) < 0) {
+      fprintf(2, "Cannot get filestat\n");
+      exit(1);
+    }
+    if (st.size != size) {
+      fprintf(2, "Incorrect size of file\n");
       exit(1);
     }
 
